@@ -1,6 +1,7 @@
 import React, { createContext, useContext, useState, useCallback, useEffect, useRef } from 'react';
 import { Patient, Alert, ActivityLogEntry, PatientStatus, MonitoringZone, SerialStatus } from '@/types';
 import { loadThresholds } from '@/hooks/useThresholds';
+import { supabase } from '@/integrations/supabase/client';
 
 interface MonitoringContextType {
   patients: Patient[];
