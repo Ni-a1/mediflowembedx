@@ -1,1 +1,4 @@
 project_id = "rlxwwpxhbzqxxjqxtyeb"
+
+[functions.sensor-data]
+verify_jwt = false

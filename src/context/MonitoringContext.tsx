@@ -1,6 +1,7 @@
 import React, { createContext, useContext, useState, useCallback, useEffect, useRef } from 'react';
 import { Patient, Alert, ActivityLogEntry, PatientStatus, MonitoringZone, SerialStatus } from '@/types';
 import { loadThresholds } from '@/hooks/useThresholds';
+import { supabase } from '@/integrations/supabase/client';
 
 interface MonitoringContextType {
   patients: Patient[];
@@ -96,8 +97,9 @@ export const MonitoringProvider: React.FC<{ children: React.ReactNode }> = ({ ch
     }, ...prev].slice(0, 100));
   }, []);
 
-  // Simulate real-time data changes
+  // Simulate real-time data changes (fallback when no hardware connected)
   useEffect(() => {
+    if (serialStatus === 'connected') return; // Skip simulation when hardware is live
     const interval = setInterval(() => {
       setPatients(prev => prev.map(p => {
         const delta = (Math.random() - 0.3) * 3;
@@ -134,6 +136,62 @@ export const MonitoringProvider: React.FC<{ children: React.ReactNode }> = ({ ch
       }));
     }, 3000);
     return () => clearInterval(interval);
+  }, [addLog, serialStatus]);
+
+  // Real-time subscription to sensor_readings from Cloud
+  useEffect(() => {
+    const channel = supabase
+      .channel('sensor-realtime')
+      .on(
+        'postgres_changes',
+        { event: 'INSERT', schema: 'public', table: 'sensor_readings' },
+        (payload) => {
+          const { node_id, fluid_level, distance, battery_level } = payload.new as any;
+          
+          setSerialStatus('connected');
+
+          setPatients(prev => {
+            const idx = prev.findIndex(p => p.nodeId === node_id);
+            if (idx === -1) return prev;
+
+            const p = prev[idx];
+            const newLevel = Number(fluid_level);
+            const newStatus = getStatus(newLevel);
+            const oldStatus = p.status;
+
+            if (newStatus !== oldStatus) {
+              addLog('status_change', `${p.name} status changed from ${oldStatus} to ${newStatus}`, p.name);
+              if (newStatus === 'critical' && oldStatus !== 'critical') {
+                setAlerts(a => [{
+                  id: generateId(),
+                  patientId: p.id,
+                  patientName: p.name,
+                  ward: p.ward,
+                  bedNumber: p.bedNumber,
+                  triggeredAt: new Date(),
+                  acknowledged: false,
+                }, ...a]);
+                addLog('alert_triggered', `Critical alert for ${p.name} in ${p.ward} Bed ${p.bedNumber}`, p.name);
+              }
+            }
+
+            const updated = [...prev];
+            updated[idx] = {
+              ...p,
+              fluidLevel: Math.round(newLevel * 10) / 10,
+              distance: Number(distance),
+              status: newStatus,
+              zone: getZone(newStatus),
+              batteryLevel: battery_level != null ? Number(battery_level) : p.batteryLevel,
+              lastUpdate: new Date(),
+            };
+            return updated;
+          });
+        }
+      )
+      .subscribe();
+
+    return () => { supabase.removeChannel(channel); };
   }, [addLog]);
 
   const addPatient = useCallback((data: Omit<Patient, 'id' | 'fluidLevel' | 'distance' | 'status' | 'batteryLevel' | 'lastUpdate' | 'zone'>) => {

@@ -14,7 +14,33 @@ export type Database = {
   }
   public: {
     Tables: {
-      [_ in never]: never
+      sensor_readings: {
+        Row: {
+          battery_level: number | null
+          created_at: string
+          distance: number
+          fluid_level: number
+          id: string
+          node_id: string
+        }
+        Insert: {
+          battery_level?: number | null
+          created_at?: string
+          distance: number
+          fluid_level: number
+          id?: string
+          node_id: string
+        }
+        Update: {
+          battery_level?: number | null
+          created_at?: string
+          distance?: number
+          fluid_level?: number
+          id?: string
+          node_id?: string
+        }
+        Relationships: []
+      }
     }
     Views: {
       [_ in never]: never
