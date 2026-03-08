@@ -1,6 +1,7 @@
 export type PatientStatus = 'stable' | 'warning' | 'critical';
 export type UserRole = 'doctor' | 'nurse' | 'administrator';
 export type MonitoringZone = 'needs-attention' | 'stable' | 'refill-completed';
+export type SerialStatus = 'disconnected' | 'connected' | 'no-data';
 
 export interface Patient {
   id: string;
@@ -9,6 +10,7 @@ export interface Patient {
   ward: string;
   bedNumber: string;
   deviceId: string;
+  nodeId: string; // Hardware Node ID for Arduino mapping
   fluidLevel: number;
   distance: number;
   status: PatientStatus;
@@ -42,4 +44,11 @@ export interface User {
   name: string;
   email: string;
   role: UserRole;
+}
+
+export interface ThresholdConfig {
+  warningLevel: number;
+  criticalLevel: number;
+  measureInterval: number;
+  buzzerEnabled: boolean;
 }

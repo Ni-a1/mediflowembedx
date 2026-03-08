@@ -156,6 +156,19 @@
   animation: pulse-critical 2s ease-in-out infinite;
 }
 
+.shadow-critical-glow {
+  box-shadow: 0 0 20px -4px hsl(var(--critical) / 0.4), 0 0 8px -2px hsl(var(--critical) / 0.3);
+}
+
+@keyframes ticker-scroll {
+  0% { transform: translateX(0); }
+  100% { transform: translateX(-50%); }
+}
+
+.animate-ticker {
+  animation: ticker-scroll 30s linear infinite;
+}
+
 /* Scrollbar styling */
 ::-webkit-scrollbar {
   width: 5px;
