@@ -1,10 +1,10 @@
 import React, { useState, useEffect } from 'react';
 import { useMonitoring } from '@/context/MonitoringContext';
 import { useTheme } from '@/context/ThemeContext';
-import { Bell, Moon, Sun, Maximize, Minimize, Wifi } from 'lucide-react';
+import { Bell, Moon, Sun, Maximize, Minimize, Wifi, WifiOff } from 'lucide-react';
 
 const TopBar: React.FC = () => {
-  const { alerts, focusMode, setFocusMode } = useMonitoring();
+  const { alerts, focusMode, setFocusMode, serialStatus } = useMonitoring();
   const { isDark, toggleTheme } = useTheme();
   const [time, setTime] = useState(new Date());
   const unacknowledged = alerts.filter(a => !a.acknowledged).length;
@@ -14,11 +14,36 @@ const TopBar: React.FC = () => {
     return () => clearInterval(t);
   }, []);
 
+  const serialIndicator = () => {
+    if (serialStatus === 'connected') {
+      return (
+        <>
+          <div className="w-2 h-2 rounded-full bg-stable animate-pulse" />
+          <span className="text-xs text-stable font-medium">Serial Connected</span>
+        </>
+      );
+    }
+    if (serialStatus === 'no-data') {
+      return (
+        <>
+          <div className="w-2 h-2 rounded-full bg-critical animate-pulse-critical" />
+          <WifiOff className="w-3 h-3 text-critical" />
+          <span className="text-xs text-critical font-medium">No Data</span>
+        </>
+      );
+    }
+    return (
+      <>
+        <div className="w-2 h-2 rounded-full bg-muted-foreground/40" />
+        <span className="text-xs text-muted-foreground">No Device</span>
+      </>
+    );
+  };
+
   return (
     <div className="h-12 border-b border-border bg-card flex items-center justify-between px-4 lg:px-6">
       <div className="flex items-center gap-2">
-        <div className="w-2 h-2 rounded-full bg-stable" />
-        <span className="text-xs text-muted-foreground">Online</span>
+        {serialIndicator()}
       </div>
 
       <div className="flex items-center gap-1.5">

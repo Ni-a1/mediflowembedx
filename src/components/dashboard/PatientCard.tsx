@@ -1,6 +1,6 @@
-import React from 'react';
+import React, { useState, useRef, useCallback } from 'react';
 import { Patient } from '@/types';
-import { Battery, Clock, AlertTriangle } from 'lucide-react';
+import { Battery, Clock, AlertTriangle, Cpu } from 'lucide-react';
 import { motion } from 'framer-motion';
 
 interface PatientCardProps {
@@ -15,6 +15,56 @@ const statusConfig = {
   critical: { border: 'border-critical/40', bg: 'bg-critical-muted', label: 'Critical', labelBg: 'bg-critical/15 text-critical' },
 };
 
+const HoldToDeleteButton: React.FC<{ onConfirm: () => void }> = ({ onConfirm }) => {
+  const [holding, setHolding] = useState(false);
+  const [progress, setProgress] = useState(0);
+  const intervalRef = useRef<ReturnType<typeof setInterval>>();
+  const HOLD_DURATION = 2000;
+  const TICK = 50;
+
+  const startHold = useCallback(() => {
+    setHolding(true);
+    setProgress(0);
+    let elapsed = 0;
+    intervalRef.current = setInterval(() => {
+      elapsed += TICK;
+      const pct = Math.min((elapsed / HOLD_DURATION) * 100, 100);
+      setProgress(pct);
+      if (elapsed >= HOLD_DURATION) {
+        clearInterval(intervalRef.current);
+        onConfirm();
+        setHolding(false);
+        setProgress(0);
+      }
+    }, TICK);
+  }, [onConfirm]);
+
+  const cancelHold = useCallback(() => {
+    clearInterval(intervalRef.current);
+    setHolding(false);
+    setProgress(0);
+  }, []);
+
+  return (
+    <button
+      onMouseDown={startHold}
+      onMouseUp={cancelHold}
+      onMouseLeave={cancelHold}
+      onTouchStart={startHold}
+      onTouchEnd={cancelHold}
+      className="flex-1 text-xs py-1.5 rounded-md bg-critical-muted text-critical hover:bg-critical/20 transition-colors relative overflow-hidden select-none"
+    >
+      {holding && (
+        <div
+          className="absolute inset-0 bg-critical/20 transition-none"
+          style={{ width: `${progress}%` }}
+        />
+      )}
+      <span className="relative z-10">{holding ? 'Hold…' : 'Remove'}</span>
+    </button>
+  );
+};
+
 const PatientCard: React.FC<PatientCardProps> = ({ patient, onRemove, onEdit }) => {
   const config = statusConfig[patient.status];
   const timeSince = Math.round((Date.now() - patient.lastUpdate.getTime()) / 60000);
@@ -25,7 +75,7 @@ const PatientCard: React.FC<PatientCardProps> = ({ patient, onRemove, onEdit }) 
       initial={{ opacity: 0, scale: 0.95 }}
       animate={{ opacity: 1, scale: 1 }}
       className={`bg-card border ${config.border} rounded-xl p-4 hover:shadow-lg transition-shadow ${
-        patient.status === 'critical' ? 'animate-pulse-critical' : ''
+        patient.status === 'critical' ? 'animate-pulse-critical shadow-critical-glow' : ''
       }`}
     >
       <div className="flex items-start justify-between mb-3">
@@ -57,7 +107,6 @@ const PatientCard: React.FC<PatientCardProps> = ({ patient, onRemove, onEdit }) 
             animate={{ height: `${patient.fluidLevel}%` }}
             transition={{ duration: 0.8, ease: 'easeOut' }}
           />
-          {/* Tick marks */}
           <div className="absolute inset-0 flex flex-col justify-between py-1 px-0.5 pointer-events-none">
             {[0, 1, 2, 3].map(i => (
               <div key={i} className="w-1.5 h-px bg-border/60" />
@@ -65,12 +114,16 @@ const PatientCard: React.FC<PatientCardProps> = ({ patient, onRemove, onEdit }) 
           </div>
         </div>
         <div>
-          <p className="text-2xl font-bold font-mono text-foreground">{Math.round(patient.fluidLevel)}%</p>
+          <p className="text-2xl font-extrabold font-mono text-foreground">{Math.round(patient.fluidLevel)}%</p>
           <p className="text-[10px] text-muted-foreground">Fluid Level</p>
         </div>
       </div>
 
       <div className="flex items-center justify-between text-[10px] text-muted-foreground">
+        <div className="flex items-center gap-1">
+          <Cpu className="w-3 h-3" />
+          <span className="font-mono">{patient.nodeId}</span>
+        </div>
         <div className="flex items-center gap-1">
           <Battery className="w-3 h-3" />
           <span>{Math.round(patient.batteryLevel)}%</span>
@@ -92,12 +145,7 @@ const PatientCard: React.FC<PatientCardProps> = ({ patient, onRemove, onEdit }) 
             </button>
           )}
           {onRemove && (
-            <button
-              onClick={() => onRemove(patient.id)}
-              className="flex-1 text-xs py-1.5 rounded-md bg-critical-muted text-critical hover:bg-critical/20 transition-colors"
-            >
-              Remove
-            </button>
+            <HoldToDeleteButton onConfirm={() => onRemove(patient.id)} />
           )}
         </div>
       )}

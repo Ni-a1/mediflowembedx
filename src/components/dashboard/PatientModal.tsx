@@ -4,7 +4,7 @@ import { X } from 'lucide-react';
 
 interface PatientModalProps {
   patient: Patient | null;
-  onSave: (data: { name: string; patientId: string; ward: string; bedNumber: string; deviceId: string }) => void;
+  onSave: (data: { name: string; patientId: string; ward: string; bedNumber: string; deviceId: string; nodeId: string }) => void;
   onClose: () => void;
 }
 
@@ -14,11 +14,12 @@ const PatientModal: React.FC<PatientModalProps> = ({ patient, onSave, onClose })
   const [ward, setWard] = useState(patient?.ward || '');
   const [bedNumber, setBedNumber] = useState(patient?.bedNumber || '');
   const [deviceId, setDeviceId] = useState(patient?.deviceId || '');
+  const [nodeId, setNodeId] = useState(patient?.nodeId || '');
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    if (!name || !patientId || !ward || !bedNumber || !deviceId) return;
-    onSave({ name, patientId, ward, bedNumber, deviceId });
+    if (!name || !patientId || !ward || !bedNumber || !deviceId || !nodeId) return;
+    onSave({ name, patientId, ward, bedNumber, deviceId, nodeId });
   };
 
   return (
@@ -38,6 +39,7 @@ const PatientModal: React.FC<PatientModalProps> = ({ patient, onSave, onClose })
             { label: 'Ward', value: ward, setter: setWard, placeholder: 'ICU' },
             { label: 'Bed Number', value: bedNumber, setter: setBedNumber, placeholder: '1A' },
             { label: 'Device ID', value: deviceId, setter: setDeviceId, placeholder: 'DD-2001' },
+            { label: 'Hardware Node ID', value: nodeId, setter: setNodeId, placeholder: 'Node #01' },
           ].map(f => (
             <div key={f.label}>
               <label className="text-sm font-medium text-foreground mb-1.5 block">{f.label}</label>
@@ -48,6 +50,9 @@ const PatientModal: React.FC<PatientModalProps> = ({ patient, onSave, onClose })
                 placeholder={f.placeholder}
                 className="w-full h-10 px-4 bg-muted border border-border rounded-lg text-sm text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-primary/50"
               />
+              {f.label === 'Hardware Node ID' && (
+                <p className="text-[10px] text-muted-foreground mt-1">Maps this patient to a specific Arduino sensor node.</p>
+              )}
             </div>
           ))}
           <div className="flex gap-3 pt-2">

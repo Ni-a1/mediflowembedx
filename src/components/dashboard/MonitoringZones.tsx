@@ -3,7 +3,7 @@ import { useMonitoring } from '@/context/MonitoringContext';
 import { Patient } from '@/types';
 import PatientCard from './PatientCard';
 import PatientModal from './PatientModal';
-import { AlertOctagon, CheckCircle, RefreshCw, Plus, Search, SlidersHorizontal } from 'lucide-react';
+import { AlertOctagon, CheckCircle, RefreshCw, Plus, Search } from 'lucide-react';
 
 const MonitoringZones: React.FC = () => {
   const {
@@ -31,7 +31,14 @@ const MonitoringZones: React.FC = () => {
     return 0;
   });
 
-  const needsAttention = filtered.filter(p => p.status === 'critical' || p.status === 'warning');
+  // Critical patients always float to top within needs-attention
+  const needsAttention = filtered
+    .filter(p => p.status === 'critical' || p.status === 'warning')
+    .sort((a, b) => {
+      if (a.status === 'critical' && b.status !== 'critical') return -1;
+      if (b.status === 'critical' && a.status !== 'critical') return 1;
+      return a.fluidLevel - b.fluidLevel; // lowest fluid first
+    });
   const stable = filtered.filter(p => p.status === 'stable' && p.zone !== 'refill-completed');
   const refilled = filtered.filter(p => p.zone === 'refill-completed');
 
@@ -40,7 +47,7 @@ const MonitoringZones: React.FC = () => {
     setShowModal(true);
   };
 
-  const handleSave = (data: { name: string; patientId: string; ward: string; bedNumber: string; deviceId: string }) => {
+  const handleSave = (data: { name: string; patientId: string; ward: string; bedNumber: string; deviceId: string; nodeId: string }) => {
     if (editPatient) {
       updatePatient(editPatient.id, data);
     } else {
@@ -65,31 +72,19 @@ const MonitoringZones: React.FC = () => {
           />
         </div>
 
-        <select
-          value={wardFilter}
-          onChange={e => setWardFilter(e.target.value)}
-          className="h-9 px-3 bg-muted border border-border rounded-lg text-sm text-foreground focus:outline-none focus:ring-2 focus:ring-primary/50"
-        >
+        <select value={wardFilter} onChange={e => setWardFilter(e.target.value)} className="h-9 px-3 bg-muted border border-border rounded-lg text-sm text-foreground focus:outline-none focus:ring-2 focus:ring-primary/50">
           <option value="all">All Wards</option>
           {wards.map(w => <option key={w} value={w}>{w}</option>)}
         </select>
 
-        <select
-          value={statusFilter}
-          onChange={e => setStatusFilter(e.target.value)}
-          className="h-9 px-3 bg-muted border border-border rounded-lg text-sm text-foreground focus:outline-none focus:ring-2 focus:ring-primary/50"
-        >
+        <select value={statusFilter} onChange={e => setStatusFilter(e.target.value)} className="h-9 px-3 bg-muted border border-border rounded-lg text-sm text-foreground focus:outline-none focus:ring-2 focus:ring-primary/50">
           <option value="all">All Status</option>
           <option value="stable">Stable</option>
           <option value="warning">Warning</option>
           <option value="critical">Critical</option>
         </select>
 
-        <select
-          value={sortBy}
-          onChange={e => setSortBy(e.target.value)}
-          className="h-9 px-3 bg-muted border border-border rounded-lg text-sm text-foreground focus:outline-none focus:ring-2 focus:ring-primary/50"
-        >
+        <select value={sortBy} onChange={e => setSortBy(e.target.value)} className="h-9 px-3 bg-muted border border-border rounded-lg text-sm text-foreground focus:outline-none focus:ring-2 focus:ring-primary/50">
           <option value="ward">Sort by Ward</option>
           <option value="bed">Sort by Bed</option>
           <option value="level">Sort by Level</option>

@@ -1,5 +1,6 @@
 import React, { createContext, useContext, useState, useCallback, useEffect, useRef } from 'react';
-import { Patient, Alert, ActivityLogEntry, PatientStatus, MonitoringZone } from '@/types';
+import { Patient, Alert, ActivityLogEntry, PatientStatus, MonitoringZone, SerialStatus } from '@/types';
+import { loadThresholds } from '@/hooks/useThresholds';
 
 interface MonitoringContextType {
   patients: Patient[];
@@ -19,6 +20,8 @@ interface MonitoringContextType {
   setStatusFilter: (s: string) => void;
   sortBy: string;
   setSortBy: (s: string) => void;
+  serialStatus: SerialStatus;
+  setSerialStatus: (s: SerialStatus) => void;
 }
 
 const MonitoringContext = createContext<MonitoringContextType | null>(null);
@@ -32,12 +35,13 @@ export const useMonitoring = () => {
 const generateId = () => Math.random().toString(36).substr(2, 9);
 
 function getStatus(level: number): PatientStatus {
-  if (level <= 15) return 'critical';
-  if (level <= 35) return 'warning';
+  const thresholds = loadThresholds();
+  if (level <= thresholds.criticalLevel) return 'critical';
+  if (level <= thresholds.warningLevel) return 'warning';
   return 'stable';
 }
 
-function getZone(status: PatientStatus, prevZone?: MonitoringZone): MonitoringZone {
+function getZone(status: PatientStatus): MonitoringZone {
   if (status === 'critical' || status === 'warning') return 'needs-attention';
   return 'stable';
 }
@@ -60,6 +64,7 @@ function createMockPatients(): Patient[] {
       ward: WARDS[i % WARDS.length],
       bedNumber: `${Math.floor(i / 3) + 1}${String.fromCharCode(65 + (i % 3))}`,
       deviceId: `DD-${2001 + i}`,
+      nodeId: `Node #${String(i + 1).padStart(2, '0')}`,
       fluidLevel: level,
       distance: Math.round((100 - level) * 0.25 * 10) / 10,
       status,
@@ -79,6 +84,7 @@ export const MonitoringProvider: React.FC<{ children: React.ReactNode }> = ({ ch
   const [wardFilter, setWardFilter] = useState('all');
   const [statusFilter, setStatusFilter] = useState('all');
   const [sortBy, setSortBy] = useState('ward');
+  const [serialStatus, setSerialStatus] = useState<SerialStatus>('disconnected');
 
   const addLog = useCallback((type: ActivityLogEntry['type'], message: string, patientName?: string) => {
     setActivityLog(prev => [{
@@ -89,9 +95,6 @@ export const MonitoringProvider: React.FC<{ children: React.ReactNode }> = ({ ch
       patientName,
     }, ...prev].slice(0, 100));
   }, []);
-
-  const patientsRef = useRef(patients);
-  patientsRef.current = patients;
 
   // Simulate real-time data changes
   useEffect(() => {
@@ -124,7 +127,7 @@ export const MonitoringProvider: React.FC<{ children: React.ReactNode }> = ({ ch
           fluidLevel: Math.round(newLevel * 10) / 10,
           distance: Math.round((100 - newLevel) * 0.25 * 10) / 10,
           status: newStatus,
-          zone: getZone(newStatus, p.zone),
+          zone: getZone(newStatus),
           batteryLevel: Math.max(5, p.batteryLevel - Math.random() * 0.1),
           lastUpdate: new Date(),
         };
@@ -176,6 +179,7 @@ export const MonitoringProvider: React.FC<{ children: React.ReactNode }> = ({ ch
       wardFilter, setWardFilter,
       statusFilter, setStatusFilter,
       sortBy, setSortBy,
+      serialStatus, setSerialStatus,
     }}>
       {children}
     </MonitoringContext.Provider>
