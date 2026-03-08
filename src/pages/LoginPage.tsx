@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { useAuth } from '@/context/AuthContext';
 import { UserRole } from '@/types';
-import { Droplets, Eye, EyeOff } from 'lucide-react';
+import { Activity, Eye, EyeOff } from 'lucide-react';
 import { motion } from 'framer-motion';
 
 const LoginPage: React.FC = () => {
@@ -27,29 +27,24 @@ const LoginPage: React.FC = () => {
 
   return (
     <div className="min-h-screen bg-background flex items-center justify-center p-4">
-      <div className="absolute inset-0 overflow-hidden">
-        <div className="absolute top-1/4 left-1/4 w-96 h-96 bg-primary/5 rounded-full blur-3xl" />
-        <div className="absolute bottom-1/4 right-1/4 w-96 h-96 bg-primary/3 rounded-full blur-3xl" />
-      </div>
-
       <motion.div
-        initial={{ opacity: 0, y: 20 }}
+        initial={{ opacity: 0, y: 16 }}
         animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.5 }}
-        className="relative w-full max-w-md"
+        transition={{ duration: 0.4 }}
+        className="w-full max-w-sm"
       >
-        <div className="bg-card border border-border rounded-2xl p-8 shadow-2xl shadow-primary/5">
-          <div className="flex items-center justify-center gap-3 mb-8">
-            <div className="w-12 h-12 rounded-xl bg-primary/10 flex items-center justify-center">
-              <Droplets className="w-7 h-7 text-primary" />
+        <div className="bg-card border border-border rounded-xl p-7 shadow-lg">
+          <div className="flex items-center justify-center gap-2.5 mb-7">
+            <div className="w-10 h-10 rounded-lg bg-primary/10 flex items-center justify-center">
+              <Activity className="w-5 h-5 text-primary" />
             </div>
             <div>
-              <h1 className="text-2xl font-bold text-foreground tracking-tight">Drip Detector</h1>
-              <p className="text-xs text-muted-foreground">Hospital Monitoring System</p>
+              <h1 className="text-xl font-bold text-foreground">MediFlow</h1>
+              <p className="text-[11px] text-muted-foreground">IV Monitoring System</p>
             </div>
           </div>
 
-          <div className="flex mb-6 bg-muted rounded-lg p-1">
+          <div className="flex mb-5 bg-muted rounded-lg p-1">
             <button
               onClick={() => setIsLogin(true)}
               className={`flex-1 py-2 text-sm font-medium rounded-md transition-all ${isLogin ? 'bg-card text-foreground shadow-sm' : 'text-muted-foreground'}`}
@@ -65,42 +60,42 @@ const LoginPage: React.FC = () => {
           </div>
 
           {error && (
-            <div className="mb-4 p-3 bg-critical-muted text-critical rounded-lg text-sm">{error}</div>
+            <div className="mb-4 p-2.5 bg-critical-muted text-critical rounded-lg text-sm">{error}</div>
           )}
 
-          <form onSubmit={handleSubmit} className="space-y-4">
+          <form onSubmit={handleSubmit} className="space-y-3.5">
             {!isLogin && (
               <div>
-                <label className="text-sm font-medium text-foreground mb-1.5 block">Full Name</label>
+                <label className="text-sm font-medium text-foreground mb-1 block">Full Name</label>
                 <input
                   type="text"
                   value={name}
                   onChange={e => setName(e.target.value)}
-                  className="w-full h-11 px-4 bg-muted border border-border rounded-lg text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-primary/50 transition"
+                  className="w-full h-10 px-3 bg-muted border border-border rounded-lg text-sm text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-primary/40 transition"
                   placeholder="Dr. Jane Smith"
                 />
               </div>
             )}
 
             <div>
-              <label className="text-sm font-medium text-foreground mb-1.5 block">Email</label>
+              <label className="text-sm font-medium text-foreground mb-1 block">Email</label>
               <input
                 type="email"
                 value={email}
                 onChange={e => setEmail(e.target.value)}
-                className="w-full h-11 px-4 bg-muted border border-border rounded-lg text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-primary/50 transition"
+                className="w-full h-10 px-3 bg-muted border border-border rounded-lg text-sm text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-primary/40 transition"
                 placeholder="nurse@hospital.com"
               />
             </div>
 
             <div>
-              <label className="text-sm font-medium text-foreground mb-1.5 block">Password</label>
+              <label className="text-sm font-medium text-foreground mb-1 block">Password</label>
               <div className="relative">
                 <input
                   type={showPassword ? 'text' : 'password'}
                   value={password}
                   onChange={e => setPassword(e.target.value)}
-                  className="w-full h-11 px-4 pr-11 bg-muted border border-border rounded-lg text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-primary/50 transition"
+                  className="w-full h-10 px-3 pr-10 bg-muted border border-border rounded-lg text-sm text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-primary/40 transition"
                   placeholder="••••••••"
                 />
                 <button
@@ -115,16 +110,16 @@ const LoginPage: React.FC = () => {
 
             {!isLogin && (
               <div>
-                <label className="text-sm font-medium text-foreground mb-1.5 block">Role</label>
+                <label className="text-sm font-medium text-foreground mb-1 block">Role</label>
                 <div className="grid grid-cols-3 gap-2">
                   {(['doctor', 'nurse', 'administrator'] as UserRole[]).map(r => (
                     <button
                       key={r}
                       type="button"
                       onClick={() => setRole(r)}
-                      className={`py-2 px-3 text-sm rounded-lg border transition-all capitalize ${
+                      className={`py-2 px-2 text-xs rounded-lg border transition-all capitalize ${
                         role === r
-                          ? 'border-primary bg-primary/10 text-primary'
+                          ? 'border-primary bg-primary/10 text-primary font-medium'
                           : 'border-border text-muted-foreground hover:border-primary/30'
                       }`}
                     >
@@ -137,13 +132,13 @@ const LoginPage: React.FC = () => {
 
             <button
               type="submit"
-              className="w-full h-11 bg-primary text-primary-foreground font-semibold rounded-lg hover:bg-primary/90 transition-colors"
+              className="w-full h-10 bg-primary text-primary-foreground font-semibold rounded-lg hover:bg-primary/90 transition-colors text-sm"
             >
               {isLogin ? 'Sign In' : 'Create Account'}
             </button>
           </form>
 
-          <p className="text-center text-xs text-muted-foreground mt-6">
+          <p className="text-center text-[11px] text-muted-foreground mt-5">
             Demo: any email/password works
           </p>
         </div>

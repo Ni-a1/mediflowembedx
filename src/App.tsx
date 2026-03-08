@@ -8,7 +8,10 @@ import { MonitoringProvider } from "@/context/MonitoringContext";
 import { ThemeProvider } from "@/context/ThemeContext";
 import LoginPage from "@/pages/LoginPage";
 import Dashboard from "@/pages/Dashboard";
-import HardwarePage from "@/pages/HardwarePage";
+import PatientsPage from "@/pages/PatientsPage";
+import AlertsPage from "@/pages/AlertsPage";
+import AnalyticsPage from "@/pages/AnalyticsPage";
+import SettingsPage from "@/pages/SettingsPage";
 import NotFound from "./pages/NotFound";
 
 const queryClient = new QueryClient();
@@ -20,11 +23,10 @@ const AuthGate: React.FC = () => {
     <MonitoringProvider>
       <Routes>
         <Route path="/" element={<Dashboard />} />
-        <Route path="/patients" element={<Dashboard />} />
-        <Route path="/alerts" element={<Dashboard />} />
-        <Route path="/analytics" element={<Dashboard />} />
-        <Route path="/settings" element={<Dashboard />} />
-        <Route path="/hardware" element={<HardwarePage />} />
+        <Route path="/patients" element={<PatientsPage />} />
+        <Route path="/alerts" element={<AlertsPage />} />
+        <Route path="/analytics" element={<AnalyticsPage />} />
+        <Route path="/settings" element={<SettingsPage />} />
         <Route path="*" element={<NotFound />} />
       </Routes>
     </MonitoringProvider>
