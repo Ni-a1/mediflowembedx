@@ -66,7 +66,7 @@ function createInitialPatients(): Patient[] {
 }
 
 export const MonitoringProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
-  const [patients, setPatients] = useState<Patient[]>(createMockPatients);
+  const [patients, setPatients] = useState<Patient[]>(createInitialPatients);
   const [alerts, setAlerts] = useState<Alert[]>([]);
   const [activityLog, setActivityLog] = useState<ActivityLogEntry[]>([]);
   const [focusMode, setFocusMode] = useState(false);
