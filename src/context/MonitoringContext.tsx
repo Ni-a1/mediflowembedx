@@ -65,7 +65,7 @@ function createMockPatients(): Patient[] {
       ward: WARDS[i % WARDS.length],
       bedNumber: `${Math.floor(i / 3) + 1}${String.fromCharCode(65 + (i % 3))}`,
       deviceId: `DD-${2001 + i}`,
-      nodeId: `Node #${String(i + 1).padStart(2, '0')}`,
+      nodeId: `Node${String(i + 1).padStart(2, '0')}`,
       fluidLevel: level,
       distance: Math.round((100 - level) * 0.25 * 10) / 10,
       status,
