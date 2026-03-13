@@ -47,37 +47,26 @@ function getZone(status: PatientStatus): MonitoringZone {
   return 'stable';
 }
 
-const WARDS = ['ICU', 'General', 'Pediatrics', 'Surgery', 'Emergency'];
-const NAMES = [
-  'Maria Santos', 'Juan Reyes', 'Ana Garcia', 'Carlos Lopez',
-  'Elena Cruz', 'Pedro Martinez', 'Sofia Hernandez', 'Miguel Torres',
-  'Isabella Ramos', 'Diego Flores', 'Valentina Diaz', 'Andres Morales'
-];
-
-function createMockPatients(): Patient[] {
-  return NAMES.map((name, i) => {
-    const level = Math.floor(Math.random() * 85) + 10;
-    const status = getStatus(level);
-    return {
-      id: generateId(),
-      name,
-      patientId: `P-${1001 + i}`,
-      ward: WARDS[i % WARDS.length],
-      bedNumber: `${Math.floor(i / 3) + 1}${String.fromCharCode(65 + (i % 3))}`,
-      deviceId: `DD-${2001 + i}`,
-      nodeId: `Node${String(i + 1).padStart(2, '0')}`,
-      fluidLevel: level,
-      distance: Math.round((100 - level) * 0.25 * 10) / 10,
-      status,
-      batteryLevel: Math.floor(Math.random() * 40) + 60,
-      lastUpdate: new Date(Date.now() - Math.random() * 600000),
-      zone: getZone(status),
-    };
-  });
+function createInitialPatients(): Patient[] {
+  return [{
+    id: generateId(),
+    name: 'Patient 1',
+    patientId: 'P-1001',
+    ward: 'ICU',
+    bedNumber: '1A',
+    deviceId: 'DD-2001',
+    nodeId: 'Node01',
+    fluidLevel: 0,
+    distance: 0,
+    status: 'stable' as PatientStatus,
+    batteryLevel: 100,
+    lastUpdate: new Date(),
+    zone: 'stable' as MonitoringZone,
+  }];
 }
 
 export const MonitoringProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
-  const [patients, setPatients] = useState<Patient[]>(createMockPatients);
+  const [patients, setPatients] = useState<Patient[]>(createInitialPatients);
   const [alerts, setAlerts] = useState<Alert[]>([]);
   const [activityLog, setActivityLog] = useState<ActivityLogEntry[]>([]);
   const [focusMode, setFocusMode] = useState(false);
@@ -97,46 +86,7 @@ export const MonitoringProvider: React.FC<{ children: React.ReactNode }> = ({ ch
     }, ...prev].slice(0, 100));
   }, []);
 
-  // Simulate real-time data changes (fallback when no hardware connected)
-  useEffect(() => {
-    if (serialStatus === 'connected') return; // Skip simulation when hardware is live
-    const interval = setInterval(() => {
-      setPatients(prev => prev.map(p => {
-        const delta = (Math.random() - 0.3) * 3;
-        const newLevel = Math.max(2, Math.min(100, p.fluidLevel + delta));
-        const newStatus = getStatus(newLevel);
-        const oldStatus = p.status;
-
-        if (newStatus !== oldStatus) {
-          addLog('status_change', `${p.name} status changed from ${oldStatus} to ${newStatus}`, p.name);
-
-          if (newStatus === 'critical' && oldStatus !== 'critical') {
-            setAlerts(prev => [{
-              id: generateId(),
-              patientId: p.id,
-              patientName: p.name,
-              ward: p.ward,
-              bedNumber: p.bedNumber,
-              triggeredAt: new Date(),
-              acknowledged: false,
-            }, ...prev]);
-            addLog('alert_triggered', `Critical alert for ${p.name} in ${p.ward} Bed ${p.bedNumber}`, p.name);
-          }
-        }
-
-        return {
-          ...p,
-          fluidLevel: Math.round(newLevel * 10) / 10,
-          distance: Math.round((100 - newLevel) * 0.25 * 10) / 10,
-          status: newStatus,
-          zone: getZone(newStatus),
-          batteryLevel: Math.max(5, p.batteryLevel - Math.random() * 0.1),
-          lastUpdate: new Date(),
-        };
-      }));
-    }, 3000);
-    return () => clearInterval(interval);
-  }, [addLog, serialStatus]);
+  // No simulation — only real-time data from hardware
 
   // Real-time subscription to sensor_readings from Cloud
   useEffect(() => {
