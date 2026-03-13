@@ -86,46 +86,7 @@ export const MonitoringProvider: React.FC<{ children: React.ReactNode }> = ({ ch
     }, ...prev].slice(0, 100));
   }, []);
 
-  // Simulate real-time data changes (fallback when no hardware connected)
-  useEffect(() => {
-    if (serialStatus === 'connected') return; // Skip simulation when hardware is live
-    const interval = setInterval(() => {
-      setPatients(prev => prev.map(p => {
-        const delta = (Math.random() - 0.3) * 3;
-        const newLevel = Math.max(2, Math.min(100, p.fluidLevel + delta));
-        const newStatus = getStatus(newLevel);
-        const oldStatus = p.status;
-
-        if (newStatus !== oldStatus) {
-          addLog('status_change', `${p.name} status changed from ${oldStatus} to ${newStatus}`, p.name);
-
-          if (newStatus === 'critical' && oldStatus !== 'critical') {
-            setAlerts(prev => [{
-              id: generateId(),
-              patientId: p.id,
-              patientName: p.name,
-              ward: p.ward,
-              bedNumber: p.bedNumber,
-              triggeredAt: new Date(),
-              acknowledged: false,
-            }, ...prev]);
-            addLog('alert_triggered', `Critical alert for ${p.name} in ${p.ward} Bed ${p.bedNumber}`, p.name);
-          }
-        }
-
-        return {
-          ...p,
-          fluidLevel: Math.round(newLevel * 10) / 10,
-          distance: Math.round((100 - newLevel) * 0.25 * 10) / 10,
-          status: newStatus,
-          zone: getZone(newStatus),
-          batteryLevel: Math.max(5, p.batteryLevel - Math.random() * 0.1),
-          lastUpdate: new Date(),
-        };
-      }));
-    }, 3000);
-    return () => clearInterval(interval);
-  }, [addLog, serialStatus]);
+  // No simulation — only real-time data from hardware
 
   // Real-time subscription to sensor_readings from Cloud
   useEffect(() => {
