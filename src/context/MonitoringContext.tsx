@@ -47,33 +47,22 @@ function getZone(status: PatientStatus): MonitoringZone {
   return 'stable';
 }
 
-const WARDS = ['ICU', 'General', 'Pediatrics', 'Surgery', 'Emergency'];
-const NAMES = [
-  'Maria Santos', 'Juan Reyes', 'Ana Garcia', 'Carlos Lopez',
-  'Elena Cruz', 'Pedro Martinez', 'Sofia Hernandez', 'Miguel Torres',
-  'Isabella Ramos', 'Diego Flores', 'Valentina Diaz', 'Andres Morales'
-];
-
-function createMockPatients(): Patient[] {
-  return NAMES.map((name, i) => {
-    const level = Math.floor(Math.random() * 85) + 10;
-    const status = getStatus(level);
-    return {
-      id: generateId(),
-      name,
-      patientId: `P-${1001 + i}`,
-      ward: WARDS[i % WARDS.length],
-      bedNumber: `${Math.floor(i / 3) + 1}${String.fromCharCode(65 + (i % 3))}`,
-      deviceId: `DD-${2001 + i}`,
-      nodeId: `Node${String(i + 1).padStart(2, '0')}`,
-      fluidLevel: level,
-      distance: Math.round((100 - level) * 0.25 * 10) / 10,
-      status,
-      batteryLevel: Math.floor(Math.random() * 40) + 60,
-      lastUpdate: new Date(Date.now() - Math.random() * 600000),
-      zone: getZone(status),
-    };
-  });
+function createInitialPatients(): Patient[] {
+  return [{
+    id: generateId(),
+    name: 'Patient 1',
+    patientId: 'P-1001',
+    ward: 'ICU',
+    bedNumber: '1A',
+    deviceId: 'DD-2001',
+    nodeId: 'Node01',
+    fluidLevel: 0,
+    distance: 0,
+    status: 'stable' as PatientStatus,
+    batteryLevel: 100,
+    lastUpdate: new Date(),
+    zone: 'stable' as MonitoringZone,
+  }];
 }
 
 export const MonitoringProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
