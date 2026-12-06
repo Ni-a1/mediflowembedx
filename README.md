@@ -176,7 +176,7 @@ The project report documents the engineering work and system implementation, whi
 
 Explore the web dashboard:
 
-**[MediFlow – Live Dashboard](https://mediflowembedx.lovable.app/)**
+**[MediFlow – Live Dashboard](https://mediflowembedx.vercel.app/)**
 
 ## Future Scope
 
