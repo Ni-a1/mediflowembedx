@@ -1,296 +1,197 @@
-# Vital Drip Monitor
-
-You are designing a complete prototype system for a hospital monitoring project called “Drip Detector.”
-
-Assume you know nothing about the system beforehand.
-Your task is to generate the full implementation based only on the requirements described below.
-
-Do not simplify the system. Treat it like a real product prototype.
-
-PROJECT PURPOSE
-
-The purpose of the system is to help hospital staff monitor IV electrolyte bottles for multiple patients in real time.
-
-Currently nurses must physically check each IV bottle to see if the fluid is running low. This process is repetitive and sometimes delays response when a bottle becomes empty.
-
-This system automates monitoring by measuring fluid levels with a sensor and displaying the information on a central digital dashboard.
-
-Hospital staff should be able to quickly see:
-
-• Which patients are stable
-• Which patients need attention
-• Which bottles are close to empty
-
-The system must alert staff when fluid levels become critical.
-
-SYSTEM COMPONENTS
-
-The system has two major parts:
-
-A hardware device placed near each IV bottle.
-
-A web-based monitoring dashboard used by hospital staff.
-
-The hardware device measures fluid level and sends the data wirelessly to the dashboard.
-
-HARDWARE DEVICE REQUIREMENTS
-
-The device uses the following components:
-
-• ESP32 microcontroller
-• Ultrasonic distance sensor mounted above the IV bottle
-• Buzzer for audible alert
-• Status LED indicator
-• WiFi connection
-
-The ultrasonic sensor measures the distance between the sensor and the liquid surface inside the IV bottle.
-
-When the bottle is full, the measured distance is small.
-As the bottle empties, the distance increases.
-
-The device must periodically measure the distance and convert that measurement into an estimate of the remaining fluid level.
-
-The device should determine a patient status based on fluid level:
-
-Stable – bottle has plenty of fluid remaining
-Warning – bottle is running low
-Critical – bottle is close to empty
-
-When the device detects a critical condition it should trigger a local alert using the buzzer and LED.
-
-The device must also transmit monitoring data wirelessly so the web dashboard can display it.
-
-Each device should send data that includes:
-
-• Patient identifier
-• Ward identifier
-• Bed number
-• Current measured distance
-• Calculated fluid level percentage
-• Status classification (stable, warning, critical)
-• Timestamp of the measurement
-• Device battery level (simulated if necessary)
-
-WEB DASHBOARD PURPOSE
-
-The dashboard is the main interface used by hospital staff to monitor patients.
-
-It must display information clearly so nurses can immediately identify patients who need attention.
-
-The dashboard should look like a mission-critical monitoring interface, similar to an ICU monitoring station.
-
-The interface should prioritize clarity, readability, and quick recognition of alerts.
-
-DASHBOARD LAYOUT
-
-The interface should contain the following areas:
-
-A left navigation sidebar
-A top status bar
-A statistics overview section
-A patient monitoring area
-An activity log panel
-
-NAVIGATION SIDEBAR
-
-The sidebar should contain navigation items such as:
-
-Dashboard
-Patients
-Alerts
-Analytics
-Settings
-Logout
-
-The sidebar should remain fixed while navigating the interface.
-
-TOP STATUS BAR
-
-The top bar should display:
-
-• System title “Drip Detector”
-• Current time and date
-• A system status indicator showing whether the monitoring system is online
-• A notification icon for alerts
-• A toggle for switching between dark mode and light mode
-
-OVERVIEW STATISTICS
-
-A row of summary indicators should show:
-
-Total number of monitored patients
-Number of stable patients
-Number of warning patients
-Number of critical patients
-
-These statistics should update automatically based on patient data.
-
-PATIENT MONITORING AREA
-
-The main area of the dashboard should display patient information visually using cards.
-
-Each patient should have a card containing:
-
-• Patient name
-• Ward name
-• Bed number
-• Device battery level
-• Last update timestamp
-• Current fluid level percentage
-
-The card should visually display the fluid level using a vertical progress indicator representing the IV bottle level.
-
-PATIENT STATUS VISUALIZATION
-
-Each patient card should clearly indicate status.
-
-Stable patients should appear visually calm.
-Warning patients should appear highlighted.
-Critical patients should appear urgent and attention-grabbing.
-
-Critical patients should also display an alert indicator.
-
-PATIENT ORGANIZATION
-
-Patients should be grouped into three monitoring zones:
-
-Needs Attention
-Stable
-Refill Completed
-
-When a patient's status changes, the card should move to the appropriate zone automatically.
-
-Each zone should be scrollable and capable of displaying multiple patient cards.
-
-PATIENT MANAGEMENT FEATURES
-
-The dashboard must allow staff to manage monitored patients.
-
-Staff should be able to:
-
-Add a new patient
-Remove a patient
-Edit patient information
-
-Patient records should include:
-
-Patient name
-Patient ID
-Ward
-Bed number
-Assigned device ID
-
-SEARCH AND SORTING
-
-Staff should be able to search and organize patients.
-
-The dashboard should allow:
-
-Searching by patient name
-Filtering by ward
-Filtering by status
-Sorting by ward
-Sorting by bed number
-
-Sorting by ward should function correctly and consistently.
-
-USER AUTHENTICATION
-
-The system should include login and signup pages.
-
-There are three types of users:
-
-Doctor
-Nurse
-Administrator
-
-Each role has different responsibilities.
-
-Doctors primarily view patient data and trends.
-Nurses monitor alerts and respond to critical conditions.
-Administrators manage patients and devices.
-
-Users must log in before accessing the dashboard.
-
-ALERT MANAGEMENT
-
-When a patient becomes critical the system should create an alert.
-
-Alerts should appear prominently on the dashboard.
-
-Each alert should display:
-
-Patient name
-Ward and bed number
-Time since the alert was triggered
-
-Staff should be able to acknowledge an alert after addressing the issue.
-
-ACTIVITY LOG
-
-The system should record system events.
-
-Examples include:
-
-Patient status changes
-Device updates
-Alert acknowledgements
-Patient additions or removals
-
-These events should appear in a chronological activity log panel.
-
-FOCUS MODE
-
-The dashboard should support a focus mode designed for dedicated monitoring screens.
-
-In this mode the interface hides navigation and non-essential panels so the most critical patient information fills the screen.
-
-DARK MODE
-
-The dashboard must support a dark theme suitable for low-light hospital environments.
-
-The design should prioritize high contrast and readability.
-
-SYSTEM DATA FLOW
-
-The monitoring devices collect sensor readings and send data wirelessly.
-
-The dashboard receives this data and updates patient cards accordingly.
-
-Whenever new measurements arrive, the interface should reflect updated fluid levels and status changes.
-
-OUTPUT REQUIREMENT
-
-Generate all code necessary to demonstrate this prototype system, including:
-
-• Microcontroller firmware for the monitoring device
-• Web dashboard interface
-• User authentication interface
-• Data handling logic
-
-The implementation should demonstrate the complete concept of the monitoring system described above. 
-
-We're using an arduino so we neeed steps, and code to integrate it with arduino too
-
-This project was built with [Lovable](https://lovable.dev).
-
-**Live app**: https://mediflowembedx.lovable.app
-
-## Build with Lovable
-
-Continue developing this project in the [Lovable editor](https://lovable.dev/projects/3e35715e-d8ef-43ce-a0a4-3a043096b9fd).
-
-- **Ship faster**: describe what you want to build and Lovable handles the code.
-- **Stay in sync**: every change made in Lovable is committed straight to this repository.
-- **Full ownership**: this code is yours. Push to `main` on GitHub and your changes sync back into Lovable, ready for your next prompt.
-
-## Development
-
-Prefer working locally? You need Node.js and npm — [install with nvm](https://github.com/nvm-sh/nvm#installing-and-updating).
-
-```sh
-git clone <this-repository-url>
-cd <repository-name>
-npm i
+# MediFlow | IoT-Based IV Fluid Monitoring System
+
+**Turning conventional IV setups into smart, remotely monitorable systems.**
+
+MediFlow is an IoT-based IV fluid monitoring prototype designed to reduce the need for continuous manual supervision of conventional gravity-fed IV setups. The system uses an ultrasonic sensor to monitor fluid levels in an IV container and transmits the readings wirelessly to a cloud-connected web dashboard.
+
+By combining embedded hardware, wireless communication, cloud integration and a web-based interface, MediFlow explores a low-cost approach to continuous IV fluid-level monitoring.
+
+## Project Overview
+
+In conventional IV setups, healthcare staff must periodically inspect fluid containers to determine whether they need replacement. This repetitive process can increase monitoring workload and delay attention when fluid levels become low.
+
+MediFlow aims to address this challenge through an integrated monitoring system consisting of:
+
+- An embedded hardware unit for measuring IV fluid levels.
+- Wireless communication for transmitting sensor readings.
+- A cloud backend for handling incoming data.
+- A centralized web dashboard for monitoring fluid-level information.
+
+## Key Features
+
+- **Continuous Fluid-Level Monitoring:** Uses ultrasonic distance measurements to estimate the remaining fluid level in an IV container.
+- **Embedded Data Processing:** Processes sensor readings using a NodeMCU ESP8266 microcontroller.
+- **Wireless Communication:** Transmits monitoring data over Wi-Fi.
+- **Cloud Integration:** Uses Supabase for backend data handling.
+- **Web-Based Dashboard:** Provides a centralized interface for viewing monitoring information.
+- **Low-Cost Architecture:** Built using readily available sensors and microcontroller hardware.
+
+## System Architecture
+
+```text
+       IV Fluid Container
+               |
+               v
+      Ultrasonic Sensor
+            HC-SR04
+               |
+               v
+       NodeMCU ESP8266
+        Sensor Processing
+               |
+               v
+          Wi-Fi
+               |
+               v
+       Supabase Backend
+               |
+               v
+       Web Dashboard
+               |
+               v
+      Fluid-Level Monitoring
+```
+
+## Technology Stack
+
+| Category | Technologies |
+|---|---|
+| Microcontroller | NodeMCU ESP8266 |
+| Sensor | HC-SR04 Ultrasonic Sensor |
+| Firmware | Arduino IDE, Embedded C++ |
+| Communication | Wi-Fi, HTTPS |
+| Backend | Supabase |
+| Frontend | React, TypeScript |
+| Build Tool | Vite |
+| UI Styling | Tailwind CSS |
+| Dashboard Development | Lovable |
+
+## Hardware Components
+
+- NodeMCU ESP8266 development board
+- HC-SR04 ultrasonic distance sensor
+- IV fluid container
+- Connecting wires and supporting hardware
+
+### Sensor Connections
+
+| HC-SR04 Pin | NodeMCU ESP8266 Pin |
+|---|---|
+| TRIG | D7 |
+| ECHO | D8 |
+
+**Hardware note:** The HC-SR04 ECHO pin typically outputs 5 V, while ESP8266 GPIO pins are not 5 V tolerant. Use an appropriate voltage divider or logic-level shifter.
+
+## Working Principle
+
+1. The ultrasonic sensor measures the distance between itself and the fluid surface inside the IV container.
+2. The NodeMCU ESP8266 receives and processes the sensor readings.
+3. The measured distance is used to estimate the remaining fluid level.
+4. The ESP8266 establishes a Wi-Fi connection and transmits the readings to the configured Supabase endpoint.
+5. The web dashboard retrieves the available monitoring data and presents it through a centralized interface.
+
+## Repository Structure
+
+```text
+mediflowembedx/
+│
+├── arduino/
+│   └── mediflow.ino
+│
+├── public/
+│
+├── src/
+│   └── Dashboard source files
+│
+├── supabase/
+│   └── Backend configuration and functions
+│
+├── docs/
+│   ├── MediFlow_Project_Report.pdf
+│   └── MediFlow_Lean_Canvas.pdf
+│
+├── README.md
+├── .gitignore
+├── package.json
+└── package-lock.json
+```
+
+## Getting Started
+
+### 1. Clone the Repository
+
+```bash
+git clone https://github.com/Ni-a1/mediflowembedx.git
+cd mediflowembedx
+```
+
+### 2. Set Up the Web Dashboard
+
+Ensure Node.js and npm are installed.
+
+Install the project dependencies:
+
+```bash
+npm install
+```
+
+Start the development server:
+
+```bash
 npm run dev
 ```
+
+Open the local URL displayed in the terminal to access the dashboard.
+
+### 3. Set Up the Hardware
+
+- Connect the HC-SR04 ultrasonic sensor to the NodeMCU ESP8266.
+- Connect the board to your computer using USB.
+- Open `arduino/mediflow.ino` in Arduino IDE.
+- Install the ESP8266 board package and required libraries.
+
+### 4. Configure the Firmware
+
+Update the local firmware configuration with:
+
+- Your Wi-Fi network credentials.
+- The appropriate Supabase endpoint and required authentication configuration.
+
+Do not commit Wi-Fi passwords, private API keys or other sensitive credentials to the repository.
+
+### 5. Upload the Firmware
+
+Select the appropriate ESP8266 board and COM port in Arduino IDE, compile the firmware and upload it to the NodeMCU.
+
+## Project Documentation
+
+Additional project documentation:
+
+- [Technical Project Report](docs/MediFlow_Project_Report.pdf)
+- [Lean Canvas Model](docs/MediFlow_Lean_Canvas.pdf)
+
+The project report documents the engineering work and system implementation, while the Lean Canvas presents the problem, proposed solution, value proposition and business model.
+
+## Live Demo
+
+Explore the web dashboard:
+
+**[MediFlow – Live Dashboard](https://mediflowembedx.lovable.app/)**
+
+## Future Scope
+
+Potential directions for further development include:
+
+- Improved sensor calibration and fluid-level estimation accuracy.
+- Historical monitoring and data visualization.
+- Multi-device and multi-patient monitoring.
+- Configurable alert thresholds and notification mechanisms.
+- Improved hardware reliability and validation under practical operating conditions.
+
+## Project Information
+
+**Project:** MediFlow – IoT-Based IV Fluid Monitoring System  
+**Role:** Team Lead  
+**Institution:** National Institute of Technology, Kurukshetra  
+**Year:** 2026
+
